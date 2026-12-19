@@ -23,46 +23,16 @@ impl Parse for Kind {
                 ensure_no_arguments(input, "Enumeration")?;
                 Kind::Enumeration
             },
-            "Structure" => {
-                let flavor = if input.peek(syn::token::Paren) {
-                    let content;
-                    parenthesized!(content in input);
-                    let flavor_identifier: Ident = content.parse()?;
-                    match flavor_identifier.to_string().as_str() {
-                        "Plain" => StructureFlavor::Plain,
-                        "Class" => StructureFlavor::Class,
-                        other => {
-                            return Err(syn::Error::new(
-                                flavor_identifier.span(),
-                                format!("Unknown Structure flavor: {other}, expected `Plain` or `Class`"),
-                            ));
-                        },
-                    }
-                } else {
-                    StructureFlavor::Plain
-                };
-                Kind::Structure(flavor)
-            },
-            "Class" => {
-                let flavor = if input.peek(syn::token::Paren) {
-                    let content;
-                    parenthesized!(content in input);
-                    let flavor_identifier: Ident = content.parse()?;
-                    match flavor_identifier.to_string().as_str() {
-                        "Plain" => ClassFlavor::Plain,
-                        "Stream" => ClassFlavor::Stream,
-                        other => {
-                            return Err(syn::Error::new(
-                                flavor_identifier.span(),
-                                format!("Unknown Class flavor: {other}, expected `Plain` or `Stream`"),
-                            ));
-                        },
-                    }
-                } else {
-                    ClassFlavor::Plain
-                };
-                Kind::Class(flavor)
-            },
+            "Structure" => Kind::Structure(parse_flavor(
+                input,
+                "Structure",
+                &[("Plain", StructureFlavor::Plain), ("Class", StructureFlavor::Class)],
+            )?),
+            "Class" => Kind::Class(parse_flavor(
+                input,
+                "Class",
+                &[("Plain", ClassFlavor::Plain), ("Stream", ClassFlavor::Stream)],
+            )?),
             "Alias" => {
                 ensure_no_arguments(input, "Alias")?;
                 Kind::Alias
@@ -71,33 +41,19 @@ impl Parse for Kind {
                 ensure_no_arguments(input, "Implementation")?;
                 Kind::Implementation
             },
-            "Method" => {
-                let flavor = if input.peek(syn::token::Paren) {
-                    let content;
-                    parenthesized!(content in input);
-                    let flavor_identifier: Ident = content.parse()?;
-                    match flavor_identifier.to_string().as_str() {
-                        "Plain" => MethodFlavor::Plain,
-                        "Constructor" => MethodFlavor::Constructor,
-                        "Factory" => MethodFlavor::Factory,
-                        "FactoryWithCallback" => MethodFlavor::FactoryWithCallback,
-                        "Getter" => MethodFlavor::Getter,
-                        "Setter" => MethodFlavor::Setter,
-                        "StreamNext" => MethodFlavor::StreamNext,
-                        other => {
-                            return Err(syn::Error::new(
-                                flavor_identifier.span(),
-                                format!(
-                                    "Unknown Method flavor: {other}, expected one of `Plain`, `Constructor`, `Factory`, `FactoryWithCallback`, `Getter`, `Setter`, `StreamNext`"
-                                ),
-                            ));
-                        },
-                    }
-                } else {
-                    MethodFlavor::Plain
-                };
-                Kind::Method(flavor)
-            },
+            "Method" => Kind::Method(parse_flavor(
+                input,
+                "Method",
+                &[
+                    ("Plain", MethodFlavor::Plain),
+                    ("Constructor", MethodFlavor::Constructor),
+                    ("Factory", MethodFlavor::Factory),
+                    ("FactoryWithCallback", MethodFlavor::FactoryWithCallback),
+                    ("Getter", MethodFlavor::Getter),
+                    ("Setter", MethodFlavor::Setter),
+                    ("StreamNext", MethodFlavor::StreamNext),
+                ],
+            )?),
             "Error" => {
                 ensure_no_arguments(input, "Error")?;
                 Kind::Error
@@ -116,6 +72,27 @@ impl Parse for Kind {
         }
         Ok(kind)
     }
+}
+
+fn parse_flavor<Flavor: Copy>(
+    input: ParseStream,
+    kind_name: &str,
+    flavors: &[(&str, Flavor)],
+) -> syn::Result<Flavor> {
+    if !input.peek(syn::token::Paren) {
+        return Ok(flavors[0].1);
+    }
+    let content;
+    parenthesized!(content in input);
+    let flavor_identifier: Ident = content.parse()?;
+    let name = flavor_identifier.to_string();
+    flavors.iter().find(|(flavor_name, _)| *flavor_name == name).map(|(_, flavor)| *flavor).ok_or_else(|| {
+        let expected: Vec<String> = flavors.iter().map(|(flavor_name, _)| format!("`{flavor_name}`")).collect();
+        syn::Error::new(
+            flavor_identifier.span(),
+            format!("Unknown {kind_name} flavor: {name}, expected one of {}", expected.join(", ")),
+        )
+    })
 }
 
 fn ensure_no_arguments(
