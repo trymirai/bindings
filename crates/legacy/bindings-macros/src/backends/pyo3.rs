@@ -64,18 +64,6 @@ impl Backend for Pyo3 {
         implementation_expansion(context)
     }
 
-    fn method_attributes(metadata: &MethodMetadata) -> TokenStream {
-        match metadata.flavor {
-            MethodFlavor::Constructor => quote! {
-                #[cfg_attr(feature = "bindings-pyo3", new)]
-            },
-            MethodFlavor::Factory => quote! {
-                #[cfg_attr(feature = "bindings-pyo3", staticmethod)]
-            },
-            _ => quote! {},
-        }
-    }
-
     fn method_companions(
         context: &ImplementationContext,
         metadata: &MethodMetadata,
