@@ -598,8 +598,8 @@ fn registration(type_name: &Ident) -> TokenStream {
     let type_name_string = type_name.to_string();
     quote! {
         #[cfg(feature = "bindings-pyo3")]
-        ::inventory::submit! {
-            ::bindings_types::PyClassRegistration {
+        ::bindings::inventory::submit! {
+            ::bindings::PyClassRegistration {
                 register: |module| {
                     use ::pyo3::types::{PyAnyMethods, PyModuleMethods};
                     module.add_class::<#type_name>()?;

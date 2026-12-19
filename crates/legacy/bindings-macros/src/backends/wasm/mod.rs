@@ -1,6 +1,6 @@
 //! wasm-bindgen bindings with the same JavaScript API as the napi ones.
 //!
-//! Values cross the boundary through `bindings_types::wasm::{IntoJs, FromJs}` rather than through
+//! Values cross the boundary through `bindings::wasm::{IntoJs, FromJs}` rather than through
 //! wasm-bindgen's own conversions or serde, so the shapes match napi (camelCase fields, a class per
 //! enum variant, string enums, `null` for a missing value) whatever the types' serde attributes say.
 //! Exported structures and classes are wasm-bindgen classes; every exported method gets a wrapper

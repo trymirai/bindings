@@ -59,7 +59,7 @@ pub fn string_enumeration_companions(item: &syn::ItemEnum) -> TokenStream {
 
     quote! {
         #[cfg(feature = "bindings-wasm")]
-        impl ::bindings_types::wasm::IntoJs for #name {
+        impl ::bindings::wasm::IntoJs for #name {
             fn into_js(self) -> ::wasm_bindgen::JsValue {
                 match self {
                     #(#into_arms),*
@@ -68,14 +68,14 @@ pub fn string_enumeration_companions(item: &syn::ItemEnum) -> TokenStream {
         }
 
         #[cfg(feature = "bindings-wasm")]
-        impl ::bindings_types::wasm::FromJs for #name {
-            fn from_js(value: ::wasm_bindgen::JsValue) -> ::bindings_types::wasm::JsResult<Self> {
+        impl ::bindings::wasm::FromJs for #name {
+            fn from_js(value: ::wasm_bindgen::JsValue) -> ::bindings::wasm::JsResult<Self> {
                 let Some(value) = value.as_string() else {
-                    return ::core::result::Result::Err(::bindings_types::wasm::type_error(concat!("expected ", #type_name)));
+                    return ::core::result::Result::Err(::bindings::wasm::type_error(concat!("expected ", #type_name)));
                 };
                 match value.as_str() {
                     #(#from_arms,)*
-                    other => ::core::result::Result::Err(::bindings_types::wasm::unknown_variant(#type_name, other)),
+                    other => ::core::result::Result::Err(::bindings::wasm::unknown_variant(#type_name, other)),
                 }
             }
         }
@@ -159,7 +159,7 @@ pub fn data_enumeration_companions(item: &syn::ItemEnum) -> TokenStream {
 
                 #[wasm_bindgen(js_name = #clone_method, skip_typescript)]
                 pub fn __wasm_clone_handle(&self) -> ::wasm_bindgen::JsValue {
-                    ::bindings_types::wasm::clone_handle(&self.inner)
+                    ::bindings::wasm::clone_handle(&self.inner)
                 }
             }
 
@@ -193,7 +193,7 @@ pub fn data_enumeration_companions(item: &syn::ItemEnum) -> TokenStream {
         #(#classes)*
 
         #[cfg(feature = "bindings-wasm")]
-        impl ::bindings_types::wasm::IntoJs for #name {
+        impl ::bindings::wasm::IntoJs for #name {
             fn into_js(self) -> ::wasm_bindgen::JsValue {
                 match self {
                     #(#into_arms),*
@@ -202,9 +202,9 @@ pub fn data_enumeration_companions(item: &syn::ItemEnum) -> TokenStream {
         }
 
         #[cfg(feature = "bindings-wasm")]
-        impl ::bindings_types::wasm::FromJs for #name {
-            fn from_js(value: ::wasm_bindgen::JsValue) -> ::bindings_types::wasm::JsResult<Self> {
-                ::bindings_types::wasm::take_clone(&value, #clone_method, #type_name)
+        impl ::bindings::wasm::FromJs for #name {
+            fn from_js(value: ::wasm_bindgen::JsValue) -> ::bindings::wasm::JsResult<Self> {
+                ::bindings::wasm::take_clone(&value, #clone_method, #type_name)
             }
         }
 

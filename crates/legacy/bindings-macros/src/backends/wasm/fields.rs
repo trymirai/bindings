@@ -78,7 +78,7 @@ pub fn field_initializers(fields: &[Field]) -> Vec<TokenStream> {
         .map(|field| {
             let ident = field.ident;
             let parameter = &field.parameter;
-            quote! { #ident: ::bindings_types::wasm::FromJs::from_js(#parameter)? }
+            quote! { #ident: ::bindings::wasm::FromJs::from_js(#parameter)? }
         })
         .collect()
 }
@@ -105,12 +105,12 @@ pub fn accessors(
             quote! {
                 #[wasm_bindgen(getter = #js_name, skip_typescript)]
                 pub fn #getter(&self) -> ::wasm_bindgen::JsValue {
-                    ::bindings_types::wasm::IntoJs::into_js(::core::clone::Clone::clone(#read))
+                    ::bindings::wasm::IntoJs::into_js(::core::clone::Clone::clone(#read))
                 }
 
                 #[wasm_bindgen(setter = #js_name, skip_typescript)]
-                pub fn #setter(&mut self, value: ::wasm_bindgen::JsValue) -> ::bindings_types::wasm::JsResult<()> {
-                    let __wasm_value = <#field_ty as ::bindings_types::wasm::FromJs>::from_js(value)?;
+                pub fn #setter(&mut self, value: ::wasm_bindgen::JsValue) -> ::bindings::wasm::JsResult<()> {
+                    let __wasm_value = <#field_ty as ::bindings::wasm::FromJs>::from_js(value)?;
                     #write
                     Ok(())
                 }
@@ -135,13 +135,13 @@ pub fn object_setters(
                 quote! {
                     #(#cfgs)*
                     if let Some(value) = #value {
-                        ::bindings_types::wasm::set_property(&object, #js_name, ::bindings_types::wasm::IntoJs::into_js(value));
+                        ::bindings::wasm::set_property(&object, #js_name, ::bindings::wasm::IntoJs::into_js(value));
                     }
                 }
             } else {
                 quote! {
                     #(#cfgs)*
-                    ::bindings_types::wasm::set_property(&object, #js_name, ::bindings_types::wasm::IntoJs::into_js(#value));
+                    ::bindings::wasm::set_property(&object, #js_name, ::bindings::wasm::IntoJs::into_js(#value));
                 }
             }
         })
@@ -158,7 +158,7 @@ pub fn object_initializers(fields: &[Field]) -> Vec<TokenStream> {
             let cfgs = cfg_attributes(field.attributes);
             quote! {
                 #(#cfgs)*
-                #ident: ::bindings_types::wasm::FromJs::from_js(::bindings_types::wasm::get_property(&value, #js_name)?)?
+                #ident: ::bindings::wasm::FromJs::from_js(::bindings::wasm::get_property(&value, #js_name)?)?
             }
         })
         .collect()

@@ -9,7 +9,7 @@ use crate::{
 };
 
 /// Static getter that marks a stream class, so the package entry can give it `Symbol.asyncIterator`.
-const STREAM_MARKER: &str = "__uzuStream";
+const STREAM_MARKER: &str = "__bindingsStream";
 
 pub fn method_companions(
     context: &ImplementationContext,
@@ -78,7 +78,7 @@ fn wrapper(
             },
         };
         parameters.push(quote! { #declaration #parameter: ::wasm_bindgen::JsValue });
-        conversions.push(quote! { let #parameter = <#ty as ::bindings_types::wasm::FromJs>::from_js(#parameter)?; });
+        conversions.push(quote! { let #parameter = <#ty as ::bindings::wasm::FromJs>::from_js(#parameter)?; });
         call_arguments.push(quote! { #parameter });
     }
 
@@ -93,7 +93,7 @@ fn wrapper(
         syn::ReturnType::Type(_, ty) => ty.as_ref(),
     };
     let (value_type, call) = match result_inner(output) {
-        Some(inner) => (inner, quote! { #call.map_err(::bindings_types::wasm::error)? }),
+        Some(inner) => (inner, quote! { #call.map_err(::bindings::wasm::error)? }),
         None => (output, call),
     };
 
@@ -127,7 +127,7 @@ fn wrapper(
         (
             quote! { ::core::result::Result<::wasm_bindgen::JsValue, ::wasm_bindgen::JsValue> },
             quote! { #kind, unchecked_return_type = #returned },
-            quote! { Ok(::bindings_types::wasm::IntoJs::into_js(#call)) },
+            quote! { Ok(::bindings::wasm::IntoJs::into_js(#call)) },
         )
     };
 
@@ -213,10 +213,10 @@ fn callback_factory(
         #[wasm_bindgen::prelude::wasm_bindgen]
         impl #self_type {
             #[wasm_bindgen(js_name = #js_name)]
-            pub fn #name(#[wasm_bindgen(unchecked_param_type = #callback_type)] callback: ::bindings_types::js_sys::Function) -> Self {
+            pub fn #name(#[wasm_bindgen(unchecked_param_type = #callback_type)] callback: ::bindings::js_sys::Function) -> Self {
                 let callback: Box<dyn Fn(#(#inputs),*) + Send + Sync> = Box::new(move |#(#arguments: #inputs),*| {
-                    let arguments = ::bindings_types::js_sys::Array::new();
-                    #(arguments.push(&::bindings_types::wasm::IntoJs::into_js(#arguments));)*
+                    let arguments = ::bindings::js_sys::Array::new();
+                    #(arguments.push(&::bindings::wasm::IntoJs::into_js(#arguments));)*
                     let _ = callback.apply(&::wasm_bindgen::JsValue::UNDEFINED, &arguments);
                 });
                 #body

@@ -18,7 +18,7 @@ pub fn error_companions(context: &ErrorContext) -> TokenStream {
         #[cfg(feature = "bindings-wasm")]
         impl From<#name> for ::wasm_bindgen::JsValue {
             fn from(error: #name) -> Self {
-                ::bindings_types::wasm::error(error)
+                ::bindings::wasm::error(error)
             }
         }
 
@@ -53,20 +53,20 @@ fn tagged_error_companions(item: &syn::ItemEnum) -> TokenStream {
         let (pattern, constructor) = match &variant.fields {
             syn::Fields::Named(_) => (
                 quote! { Self::#ident { #(#bindings),* } },
-                quote! { Self::#ident { #(#bindings: ::bindings_types::wasm::FromJs::from_js(::bindings_types::wasm::get_property(&value, #keys)?)?),* } },
+                quote! { Self::#ident { #(#bindings: ::bindings::wasm::FromJs::from_js(::bindings::wasm::get_property(&value, #keys)?)?),* } },
             ),
             syn::Fields::Unnamed(_) => (
                 quote! { Self::#ident(#(#bindings),*) },
-                quote! { Self::#ident(#(::bindings_types::wasm::FromJs::from_js(::bindings_types::wasm::get_property(&value, #keys)?)?),*) },
+                quote! { Self::#ident(#(::bindings::wasm::FromJs::from_js(::bindings::wasm::get_property(&value, #keys)?)?),*) },
             ),
             syn::Fields::Unit => (quote! { Self::#ident }, quote! { Self::#ident }),
         };
         into_arms.push(quote! {
             #(#cfgs)*
             #pattern => {
-                let object = ::bindings_types::wasm::new_object();
-                ::bindings_types::wasm::set_property(&object, "type", ::wasm_bindgen::JsValue::from_str(#tag));
-                #(::bindings_types::wasm::set_property(&object, #keys, ::bindings_types::wasm::IntoJs::into_js(#bindings));)*
+                let object = ::bindings::wasm::new_object();
+                ::bindings::wasm::set_property(&object, "type", ::wasm_bindgen::JsValue::from_str(#tag));
+                #(::bindings::wasm::set_property(&object, #keys, ::bindings::wasm::IntoJs::into_js(#bindings));)*
                 object.into()
             }
         });
@@ -92,7 +92,7 @@ fn tagged_error_companions(item: &syn::ItemEnum) -> TokenStream {
 
     quote! {
         #[cfg(feature = "bindings-wasm")]
-        impl ::bindings_types::wasm::IntoJs for #name {
+        impl ::bindings::wasm::IntoJs for #name {
             fn into_js(self) -> ::wasm_bindgen::JsValue {
                 match self {
                     #(#into_arms),*
@@ -101,11 +101,11 @@ fn tagged_error_companions(item: &syn::ItemEnum) -> TokenStream {
         }
 
         #[cfg(feature = "bindings-wasm")]
-        impl ::bindings_types::wasm::FromJs for #name {
-            fn from_js(value: ::wasm_bindgen::JsValue) -> ::bindings_types::wasm::JsResult<Self> {
-                match ::bindings_types::wasm::get_tag(&value, #type_name)?.as_str() {
+        impl ::bindings::wasm::FromJs for #name {
+            fn from_js(value: ::wasm_bindgen::JsValue) -> ::bindings::wasm::JsResult<Self> {
+                match ::bindings::wasm::get_tag(&value, #type_name)?.as_str() {
                     #(#from_arms,)*
-                    other => ::core::result::Result::Err(::bindings_types::wasm::unknown_variant(#type_name, other)),
+                    other => ::core::result::Result::Err(::bindings::wasm::unknown_variant(#type_name, other)),
                 }
             }
         }

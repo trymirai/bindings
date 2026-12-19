@@ -94,7 +94,7 @@ pub fn custom_sections(
         let included: Vec<bool> =
             predicates.iter().map(|predicate| predicate.as_ref().is_none_or(|p| enabled(&p.to_string()))).collect();
         let text = render(&included);
-        let ident = format_ident!("__UZU_TYPESCRIPT_{}_{}", type_name.to_shouty_snake_case(), mask);
+        let ident = format_ident!("__BINDINGS_TYPESCRIPT_{}_{}", type_name.to_shouty_snake_case(), mask);
         quote! {
             #[cfg(all(feature = "bindings-wasm", #(#gates),*))]
             #[allow(non_upper_case_globals)]
@@ -111,7 +111,7 @@ pub fn custom_section(
     cfgs: &[&syn::Attribute],
     text: &str,
 ) -> TokenStream {
-    let ident = format_ident!("__UZU_TYPESCRIPT_{}", name.to_shouty_snake_case());
+    let ident = format_ident!("__BINDINGS_TYPESCRIPT_{}", name.to_shouty_snake_case());
     quote! {
         #[cfg(feature = "bindings-wasm")]
         #(#cfgs)*

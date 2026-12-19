@@ -1,13 +1,13 @@
 //! Regression tests for the JavaScript conversions that `bindings::export` generates for wasm.
 //!
 //! `wasm-bindgen-test-runner` runs them in Node:
-//! `CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER=wasm-bindgen-test-runner cargo test -p bindings-types
+//! `CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER=wasm-bindgen-test-runner cargo test -p bindings
 //! --features bindings-wasm --target wasm32-unknown-unknown --tests`.
 #![cfg(target_arch = "wasm32")]
 
 use std::{cell::RefCell, collections::HashMap, rc::Rc};
 
-use bindings_types::wasm::{FromJs, IntoJs, JsResult};
+use bindings::wasm::{FromJs, IntoJs, JsResult};
 use js_sys::{Array, Function, JSON, Object, Reflect};
 use wasm_bindgen::prelude::*;
 use wasm_bindgen_test::wasm_bindgen_test;
@@ -33,7 +33,7 @@ pub enum Choice {
     Empty {},
 }
 
-const CLONE_RECORD: &str = "__uzuCloneRecord";
+const CLONE_RECORD: &str = "__bindingsCloneRecord";
 
 fn read_record(value: JsValue) -> JsResult<String> {
     Ok(Record::from_js(value)?.name)
@@ -142,7 +142,7 @@ fn forged_clone_tokens_are_rejected() {
         JsValue::UNDEFINED,
     ];
     for token in &invalid {
-        let forged = js("token", "return { __uzuCloneRecord: () => token }", &[token]);
+        let forged = js("token", "return { __bindingsCloneRecord: () => token }", &[token]);
         assert_type_error(read_record(forged));
     }
 }
@@ -153,7 +153,7 @@ fn clone_of_another_class_is_rejected() {
         name: "wrong type".to_string(),
     }
     .into_js();
-    let forged = js("other", "return { __uzuCloneRecord: () => other.__uzuCloneOther() }", &[&other]);
+    let forged = js("other", "return { __bindingsCloneRecord: () => other.__bindingsCloneOther() }", &[&other]);
     assert_type_error(read_record(forged));
 }
 
@@ -163,7 +163,7 @@ fn clone_of_another_class_is_rejected() {
 #[wasm_bindgen_test]
 fn clone_method_outside_conversion_returns_undefined() {
     let record = record("original");
-    assert!(js("record", "return record.__uzuCloneRecord()", &[&record]).is_undefined());
+    assert!(js("record", "return record.__bindingsCloneRecord()", &[&record]).is_undefined());
 }
 
 #[wasm_bindgen_test]
@@ -173,8 +173,8 @@ fn clone_tokens_cannot_be_replayed() {
         "record",
         "let stale;
         return [
-            { __uzuCloneRecord() { stale = record.__uzuCloneRecord(); return stale; } },
-            { __uzuCloneRecord: () => stale },
+            { __bindingsCloneRecord() { stale = record.__bindingsCloneRecord(); return stale; } },
+            { __bindingsCloneRecord: () => stale },
         ];",
         &[&record],
     )
@@ -188,12 +188,12 @@ fn throwing_clone_method_leaves_no_pending_clone() {
     let record = record("updated");
     let throwing = js(
         "record",
-        "return { __uzuCloneRecord() { record.__uzuCloneRecord(); throw new Error('failed clone'); } }",
+        "return { __bindingsCloneRecord() { record.__bindingsCloneRecord(); throw new Error('failed clone'); } }",
         &[&record],
     );
     let error: js_sys::Error = read_record(throwing).unwrap_err().unchecked_into();
     assert_eq!(String::from(error.message()), "failed clone");
-    assert!(js("record", "return record.__uzuCloneRecord()", &[&record]).is_undefined());
+    assert!(js("record", "return record.__bindingsCloneRecord()", &[&record]).is_undefined());
     assert_eq!(read_record(record).unwrap(), "updated");
 }
 

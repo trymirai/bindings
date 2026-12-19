@@ -1,9 +1,8 @@
 use proc_macro2::TokenStream;
-use quote::quote;
 use syn::{Attribute, ImplItem, ItemImpl, parse::Parser};
 
 use crate::{
-    backends::{Backend, Napi, Pyo3, Uniffi, Wasm},
+    backends::Backend,
     contexts::MethodMetadata,
     types::{Kind, MethodFlavor},
 };
@@ -97,16 +96,7 @@ fn apply_backend_method_attributes(
     method: &mut syn::ImplItemFn,
     metadata: &MethodMetadata,
 ) -> syn::Result<()> {
-    let napi_tokens = Napi::method_attributes(metadata);
-    let pyo3_tokens = Pyo3::method_attributes(metadata);
-    let uniffi_tokens = Uniffi::method_attributes(metadata);
-    let wasm_tokens = Wasm::method_attributes(metadata);
-    let combined = quote! {
-        #napi_tokens
-        #pyo3_tokens
-        #uniffi_tokens
-        #wasm_tokens
-    };
+    let combined = all_backends!(method_attributes, metadata);
     let parsed_attributes = Attribute::parse_outer.parse2(combined)?;
     method.attrs.extend(parsed_attributes);
     Ok(())
