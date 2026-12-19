@@ -68,4 +68,6 @@ fn main() {
 | `Implementation` | impl block | its annotated methods |
 | `Method(..)` | method in an `Implementation` | `Plain`, `Constructor`, `Factory`, `FactoryWithCallback`, `Getter`, `Setter`, `StreamNext` |
 
+A public field of a `Structure` takes a Python constructor default with `#[bindings::export(default = <expr>)]`.
+
 Every method in an exported `impl` needs a `Method` annotation. PyO3 classes are passed by value, so exported classes implement `Clone`; keep shared state in an `Arc`.

@@ -86,15 +86,16 @@ fn dispatch_structure(
         Err(error) => return error.to_compile_error().into(),
     };
     prepare_all_backends!(prepare_structure, &mut parsed, &flavor);
-    let context = StructureContext {
-        flavor,
-        item: &parsed,
+    let context = match StructureContext::new(flavor, &mut parsed) {
+        Ok(context) => context,
+        Err(error) => return error.to_compile_error().into(),
     };
+    let item = context.item;
     let attributes = all_backends!(structure_attributes, &context);
     let companions = all_backends!(structure_companions, &context);
     quote! {
         #attributes
-        #parsed
+        #item
         #companions
     }
     .into()

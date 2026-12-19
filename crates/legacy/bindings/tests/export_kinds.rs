@@ -1,5 +1,13 @@
 uniffi::setup_scaffolding!();
 
+#[bindings::export(Structure)]
+#[derive(Clone)]
+pub struct StoreOptions {
+    pub path: String,
+    #[bindings::export(default = 4096)]
+    pub buffer_size: u32,
+}
+
 #[bindings::export(Error(Flat))]
 #[derive(Debug, thiserror::Error)]
 pub enum StoreError {

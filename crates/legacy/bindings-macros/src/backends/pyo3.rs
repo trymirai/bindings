@@ -23,7 +23,7 @@ impl Backend for Pyo3 {
 
     fn structure_companions(context: &StructureContext) -> TokenStream {
         let registration_block = registration(&context.item.ident);
-        let constructor_block = struct_constructor(context.item);
+        let constructor_block = struct_constructor(context);
         quote! {
             #registration_block
             #constructor_block
@@ -539,14 +539,18 @@ fn factory_with_callback_expansion(
     }
 }
 
-fn struct_constructor(item_struct: &syn::ItemStruct) -> TokenStream {
-    let type_name = &item_struct.ident;
-    let fields = match &item_struct.fields {
+fn struct_constructor(context: &StructureContext) -> TokenStream {
+    let type_name = &context.item.ident;
+    let fields = match &context.item.fields {
         syn::Fields::Named(named) => &named.named,
         _ => return quote! {},
     };
-    let public_fields: Vec<&syn::Field> =
-        fields.iter().filter(|field| matches!(field.vis, syn::Visibility::Public(_))).collect();
+    let (public_fields, defaults): (Vec<&syn::Field>, Vec<Option<&syn::Expr>>) = fields
+        .iter()
+        .zip(&context.defaults)
+        .filter(|(field, _)| matches!(field.vis, syn::Visibility::Public(_)))
+        .map(|(field, default)| (field, default.as_ref()))
+        .unzip();
     if public_fields.is_empty() {
         return quote! {};
     }
@@ -565,6 +569,16 @@ fn struct_constructor(item_struct: &syn::ItemStruct) -> TokenStream {
             quote! { #ident }
         })
         .collect();
+    let signature = defaults.iter().any(Option::is_some).then(|| {
+        let signature_parameters = public_fields.iter().zip(&defaults).map(|(field, default)| {
+            let ident = &field.ident;
+            match default {
+                Some(default) => quote! { #ident = #default },
+                None => quote! { #ident },
+            }
+        });
+        quote! { #[pyo3(signature = (#( #signature_parameters ),*))] }
+    });
     quote! {
         #[cfg(feature = "bindings-pyo3")]
         const _: () = {
@@ -574,6 +588,7 @@ fn struct_constructor(item_struct: &syn::ItemStruct) -> TokenStream {
             #[pyo3::pymethods]
             impl #type_name {
                 #[new]
+                #signature
                 fn __pyo3_new(#( #parameters ),*) -> Self {
                     Self { #( #assignments ),* }
                 }
