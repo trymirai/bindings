@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@nightly
+        with:
+          components: rustfmt, clippy
+          targets: wasm32-unknown-unknown
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@0.2.130
+
+      - name: Check formatting
+        run: cargo fmt --all --check
+
+      - name: Lint without backends
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
+
+      - name: Lint with every foreign backend
+        run: cargo clippy --locked -p bindings --all-targets --features bindings-uniffi,bindings-napi,bindings-pyo3 -- -D warnings
+
+      - name: Lint wasm
+        run: cargo clippy --locked -p bindings --target wasm32-unknown-unknown --all-targets --features bindings-wasm -- -D warnings
+
+      - name: Test wasm conversions
+        env:
+          CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER: wasm-bindgen-test-runner
+        run: cargo test --locked --target wasm32-unknown-unknown -p bindings --features bindings-wasm --tests
