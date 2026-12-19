@@ -63,7 +63,7 @@ fn main() {
 | `Structure` / `Structure(Class)` | struct | plain record / class with field accessors |
 | `Class` / `Class(Stream)` | struct | opaque handle / async iterator |
 | `Enumeration` | enum | string enum or tagged union |
-| `Error` | enum | thrown error with the `Display` message |
+| `Error` / `Error(Flat)` | enum | thrown error with the `Display` message; `Flat` for variants that wrap non-exported types such as `io::Error` |
 | `Alias` | type alias | alias in TypeScript |
 | `Implementation` | impl block | its annotated methods |
 | `Method(..)` | method in an `Implementation` | `Plain`, `Constructor`, `Factory`, `FactoryWithCallback`, `Getter`, `Setter`, `StreamNext` |

@@ -3,7 +3,10 @@ use syn::{
     parse::{Parse, ParseStream},
 };
 
-use crate::types::{class_flavor::ClassFlavor, method_flavor::MethodFlavor, structure_flavor::StructureFlavor};
+use crate::types::{
+    class_flavor::ClassFlavor, error_flavor::ErrorFlavor, method_flavor::MethodFlavor,
+    structure_flavor::StructureFlavor,
+};
 
 pub enum Kind {
     Enumeration,
@@ -12,7 +15,7 @@ pub enum Kind {
     Alias,
     Implementation,
     Method(MethodFlavor),
-    Error,
+    Error(ErrorFlavor),
 }
 
 impl Parse for Kind {
@@ -54,10 +57,11 @@ impl Parse for Kind {
                     ("StreamNext", MethodFlavor::StreamNext),
                 ],
             )?),
-            "Error" => {
-                ensure_no_arguments(input, "Error")?;
-                Kind::Error
-            },
+            "Error" => Kind::Error(parse_flavor(
+                input,
+                "Error",
+                &[("Plain", ErrorFlavor::Plain), ("Flat", ErrorFlavor::Flat)],
+            )?),
             other => {
                 return Err(syn::Error::new(
                     identifier.span(),

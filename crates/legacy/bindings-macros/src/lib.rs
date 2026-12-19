@@ -6,7 +6,7 @@ use syn::parse_macro_input;
 use crate::{
     backends::Backend,
     contexts::{AliasContext, ClassContext, EnumerationContext, ErrorContext, ImplementationContext, StructureContext},
-    types::{ClassFlavor, Kind, StructureFlavor},
+    types::{ClassFlavor, ErrorFlavor, Kind, StructureFlavor},
 };
 
 macro_rules! all_backends {
@@ -54,7 +54,7 @@ pub fn export(
         Kind::Alias => dispatch_alias(item),
         Kind::Implementation => dispatch_implementation(item),
         Kind::Method(_) => item,
-        Kind::Error => dispatch_error(item),
+        Kind::Error(flavor) => dispatch_error(item, flavor),
     }
 }
 
@@ -141,12 +141,15 @@ fn dispatch_alias(item: TokenStream) -> TokenStream {
     .into()
 }
 
-fn dispatch_error(item: TokenStream) -> TokenStream {
+fn dispatch_error(
+    item: TokenStream,
+    flavor: ErrorFlavor,
+) -> TokenStream {
     let parsed: syn::ItemEnum = match syn::parse(item) {
         Ok(item_enum) => item_enum,
         Err(error) => return error.to_compile_error().into(),
     };
-    let context = ErrorContext::from_item(&parsed);
+    let context = ErrorContext::from_item(&parsed, flavor);
     let attributes = all_backends!(error_attributes, &context);
     let companions = all_backends!(error_companions, &context);
     quote! {

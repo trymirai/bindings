@@ -12,6 +12,7 @@ pub fn error_companions(context: &ErrorContext) -> TokenStream {
     let value = match context.shape {
         ErrorShape::Unit => string_enumeration_companions(context.item),
         ErrorShape::Data => tagged_error_companions(context.item),
+        ErrorShape::Flat => quote! {},
     };
     quote! {
         // A failed call throws or rejects with an `Error` carrying the message, as napi does.

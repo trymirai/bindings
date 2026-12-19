@@ -122,13 +122,14 @@ impl Backend for Napi {
             ErrorShape::Data => quote! {
                 #[cfg_attr(feature = "bindings-napi", napi_derive::napi)]
             },
+            ErrorShape::Flat => quote! {},
         }
     }
 
     fn error_companions(context: &ErrorContext) -> TokenStream {
         let type_name = &context.item.ident;
         let value_implementations = match context.shape {
-            ErrorShape::Unit => quote! {},
+            ErrorShape::Unit | ErrorShape::Flat => quote! {},
             ErrorShape::Data => struct_value_implementations(type_name),
         };
         let error_implementation_block = error_implementations(type_name);

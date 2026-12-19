@@ -1,8 +1,11 @@
 use syn::{Token, Variant, punctuated::Punctuated};
 
+use crate::types::ErrorFlavor;
+
 pub enum ErrorShape {
     Unit,
     Data,
+    Flat,
 }
 
 impl ErrorShape {
@@ -21,8 +24,14 @@ pub struct ErrorContext<'item> {
 }
 
 impl<'item> ErrorContext<'item> {
-    pub fn from_item(item: &'item syn::ItemEnum) -> Self {
-        let shape = ErrorShape::from_variants(&item.variants);
+    pub fn from_item(
+        item: &'item syn::ItemEnum,
+        flavor: ErrorFlavor,
+    ) -> Self {
+        let shape = match flavor {
+            ErrorFlavor::Plain => ErrorShape::from_variants(&item.variants),
+            ErrorFlavor::Flat => ErrorShape::Flat,
+        };
         Self {
             item,
             shape,

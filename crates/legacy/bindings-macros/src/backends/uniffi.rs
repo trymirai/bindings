@@ -5,7 +5,8 @@ use syn::Ident;
 use crate::{
     backends::Backend,
     contexts::{
-        ClassContext, EnumerationContext, ErrorContext, ImplementationContext, MethodMetadata, StructureContext,
+        ClassContext, EnumerationContext, ErrorContext, ErrorShape, ImplementationContext, MethodMetadata,
+        StructureContext,
     },
     types::MethodFlavor,
 };
@@ -63,9 +64,13 @@ impl Backend for Uniffi {
         }
     }
 
-    fn error_attributes(_context: &ErrorContext) -> TokenStream {
+    fn error_attributes(context: &ErrorContext) -> TokenStream {
+        let flat_attribute = matches!(context.shape, ErrorShape::Flat).then(|| {
+            quote! { #[cfg_attr(feature = "bindings-uniffi", uniffi(flat_error))] }
+        });
         quote! {
             #[cfg_attr(feature = "bindings-uniffi", derive(uniffi::Error))]
+            #flat_attribute
         }
     }
 }
