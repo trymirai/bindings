@@ -297,6 +297,14 @@ fn build_method_wrapper(metadata: &MethodMetadata) -> TokenStream {
         }
     } else {
         let output = &method.sig.output;
+        let call = quote! { #call_target( #( #arg_call_tokens ),* ) };
+        let detaches = matches!(flavor, MethodFlavor::Plain | MethodFlavor::Constructor)
+            && receiver.is_none_or(|receiver_arg| receiver_arg.mutability.is_none());
+        let body = if detaches {
+            quote! { ::pyo3::Python::attach(|py| py.detach(|| #call)) }
+        } else {
+            call
+        };
         let inputs = if receiver.is_some() {
             quote! { #receiver_tokens #receiver_separator #( #typed_arg_tokens ),* }
         } else {
@@ -306,7 +314,7 @@ fn build_method_wrapper(metadata: &MethodMetadata) -> TokenStream {
             #pyo3_attribute
             #pyo3_name_attribute
             pub fn #wrapper_ident( #inputs ) #output {
-                #call_target( #( #arg_call_tokens ),* )
+                #body
             }
         }
     }
@@ -471,7 +479,7 @@ fn factory_expansion(
                     #[staticmethod]
                     #[pyo3(name = #method_name)]
                     pub fn #wrapper_ident( #inputs ) #output {
-                        <#self_type>::#method_ident( #( #arg_idents ),* )
+                        ::pyo3::Python::attach(|py| py.detach(|| <#self_type>::#method_ident( #( #arg_idents ),* )))
                     }
                 }
             };
