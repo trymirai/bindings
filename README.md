@@ -71,3 +71,7 @@ fn main() {
 A public field of a `Structure` takes a Python constructor default with `#[mirai_bindings::export(default = <expr>)]`.
 
 Every method in an exported `impl` needs a `Method` annotation. PyO3 classes are passed by value, so exported classes implement `Clone`; keep shared state in an `Arc`. Synchronous Python calls to `Plain` methods without `&mut self`, `Constructor` and `Factory` methods release the GIL, so their arguments and results are `Send`.
+
+## Release
+
+Bump `version` and the `mirai-bindings-macros` dependency version in the root `Cargo.toml`, merge, then push a `v<version>` tag. The `Release` workflow runs CI, publishes both crates to crates.io through trusted publishing and creates the GitHub release.

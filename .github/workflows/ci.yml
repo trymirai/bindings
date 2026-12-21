@@ -5,6 +5,7 @@ on:
     branches:
       - main
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
@@ -33,6 +34,9 @@ jobs:
 
       - name: Lint wasm
         run: cargo clippy --locked -p mirai-bindings --target wasm32-unknown-unknown --all-targets --features bindings-wasm -- -D warnings
+
+      - name: Package
+        run: cargo package --locked --workspace
 
       - name: Test wasm conversions
         env:
