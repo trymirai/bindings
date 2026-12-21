@@ -205,6 +205,7 @@ fn callback_factory(
     let callback_type = format!("({signature}) => void");
     let name = &metadata.method.sig.ident;
     let js_name = js_name(&name.to_string());
+    let wrapper_name = format_ident!("__wasm_{}", name);
     let cfgs = cfg_attributes(&metadata.method.attrs);
     let body = &metadata.method.block;
     quote! {
@@ -213,7 +214,7 @@ fn callback_factory(
         #[wasm_bindgen::prelude::wasm_bindgen]
         impl #self_type {
             #[wasm_bindgen(js_name = #js_name)]
-            pub fn #name(#[wasm_bindgen(unchecked_param_type = #callback_type)] callback: ::bindings::js_sys::Function) -> Self {
+            pub fn #wrapper_name(#[wasm_bindgen(unchecked_param_type = #callback_type)] callback: ::bindings::js_sys::Function) -> Self {
                 let callback: Box<dyn Fn(#(#inputs),*) + Send + Sync> = Box::new(move |#(#arguments: #inputs),*| {
                     let arguments = ::bindings::js_sys::Array::new();
                     #(arguments.push(&::bindings::wasm::IntoJs::into_js(#arguments));)*

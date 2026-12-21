@@ -35,3 +35,27 @@ impl Store {
         Ok(std::fs::read_to_string(&self.path)?)
     }
 }
+
+#[bindings::export(Class)]
+#[derive(Clone)]
+pub struct Watcher {
+    notify: std::sync::Arc<dyn Fn(String) + Send + Sync>,
+}
+
+#[bindings::export(Implementation)]
+impl Watcher {
+    #[bindings::export(Method(FactoryWithCallback))]
+    pub fn create(callback: Box<dyn Fn(String) + Send + Sync>) -> Self {
+        Self {
+            notify: std::sync::Arc::from(callback),
+        }
+    }
+
+    #[bindings::export(Method)]
+    pub fn emit(
+        &self,
+        event: String,
+    ) {
+        (self.notify)(event);
+    }
+}

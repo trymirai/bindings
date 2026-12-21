@@ -509,6 +509,8 @@ fn factory_with_callback_expansion(
 ) -> TokenStream {
     let method = &metadata.method;
     let method_ident = &method.sig.ident;
+    let method_name = method_ident.to_string();
+    let wrapper_ident = format_ident!("{}_bindings_napi", method_ident);
     let body = &method.block;
     let callback_inputs = match metadata.callback_inputs() {
         Some(inputs) => inputs,
@@ -529,8 +531,8 @@ fn factory_with_callback_expansion(
         #[cfg(feature = "bindings-napi")]
         #[napi_derive::napi]
         impl #self_type {
-            #[napi(factory)]
-            pub fn #method_ident(
+            #[napi(factory, js_name = #method_name)]
+            pub fn #wrapper_ident(
                 callback: napi::bindgen_prelude::Function<'static, #napi_args_type, ()>,
             ) -> napi::Result<Self> {
                 let threadsafe_function = callback
