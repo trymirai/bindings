@@ -14,12 +14,13 @@ categories = ["development-tools::ffi"]
 
 [features]
 default = []
-bindings-uniffi = ["mirai-bindings-macros/bindings-uniffi"]
+bindings-uniffi = ["mirai-bindings-macros/bindings-uniffi", "dep:uniffi"]
 bindings-napi = ["mirai-bindings-macros/bindings-napi", "dep:napi"]
 bindings-pyo3 = [
     "mirai-bindings-macros/bindings-pyo3",
     "dep:pyo3",
     "dep:inventory",
+    "dep:pyo3-stub-gen",
 ]
 bindings-wasm = [
     "mirai-bindings-macros/bindings-wasm",
@@ -32,7 +33,9 @@ mirai-bindings-macros.workspace = true
 js-sys = { workspace = true, optional = true }
 napi = { workspace = true, optional = true }
 pyo3 = { workspace = true, optional = true }
+pyo3-stub-gen = { workspace = true, optional = true }
 inventory = { workspace = true, optional = true }
+uniffi = { workspace = true, optional = true }
 wasm-bindgen = { workspace = true, optional = true }
 
 [lints]

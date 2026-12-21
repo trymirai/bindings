@@ -32,16 +32,21 @@ pyo3-build-config = { version = "0.30", optional = true }
 
 Exported `async` methods also need `tokio`, uniffi's `tokio` feature, `pyo3-async-runtimes` for PyO3 and `wasm-bindgen-futures` for wasm.
 
-The crate root sets up UniFFI and the Python module:
+The crate root calls `setup!` once. It sets up UniFFI, defines the Python module `my_crate` with every exported class, and fails to compile with a clear message when your uniffi, napi, pyo3-stub-gen or wasm-bindgen version differs from the one mirai-bindings is built with:
 
 ```rust
-#[cfg(feature = "bindings-uniffi")]
-uniffi::setup_scaffolding!();
+mirai_bindings::setup!(my_crate);
+```
+
+Pass a function to add more to the Python module. A library crate without its own Python module calls `mirai_bindings::setup!();`.
+
+```rust
+mirai_bindings::setup!(my_crate, init);
 
 #[cfg(feature = "bindings-pyo3")]
-#[pyo3::pymodule]
-fn my_crate(module: &pyo3::Bound<'_, pyo3::types::PyModule>) -> pyo3::PyResult<()> {
-    mirai_bindings::register_classes(module)
+fn init(module: &pyo3::Bound<'_, pyo3::types::PyModule>) -> pyo3::PyResult<()> {
+    use pyo3::types::PyModuleMethods;
+    module.add("VERSION", env!("CARGO_PKG_VERSION"))
 }
 ```
 

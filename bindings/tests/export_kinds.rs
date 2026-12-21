@@ -1,4 +1,4 @@
-uniffi::setup_scaffolding!();
+mirai_bindings::setup!(export_kinds);
 
 #[mirai_bindings::export(Structure)]
 #[derive(Clone)]
