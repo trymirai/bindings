@@ -29,12 +29,12 @@ jobs:
         run: cargo clippy --locked --workspace --all-targets -- -D warnings
 
       - name: Lint with every foreign backend
-        run: cargo clippy --locked -p bindings --all-targets --features bindings-uniffi,bindings-napi,bindings-pyo3 -- -D warnings
+        run: cargo clippy --locked -p mirai-bindings --all-targets --features bindings-uniffi,bindings-napi,bindings-pyo3 -- -D warnings
 
       - name: Lint wasm
-        run: cargo clippy --locked -p bindings --target wasm32-unknown-unknown --all-targets --features bindings-wasm -- -D warnings
+        run: cargo clippy --locked -p mirai-bindings --target wasm32-unknown-unknown --all-targets --features bindings-wasm -- -D warnings
 
       - name: Test wasm conversions
         env:
           CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER: wasm-bindgen-test-runner
-        run: cargo test --locked --target wasm32-unknown-unknown -p bindings --features bindings-wasm --tests
+        run: cargo test --locked --target wasm32-unknown-unknown -p mirai-bindings --features bindings-wasm --tests

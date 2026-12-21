@@ -97,34 +97,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "bindings"
-version = "0.1.0"
-dependencies = [
- "bindings-macros",
- "inventory",
- "js-sys",
- "napi",
- "napi-derive",
- "pyo3",
- "pyo3-stub-gen",
- "thiserror",
- "uniffi",
- "wasm-bindgen",
- "wasm-bindgen-test",
-]
-
-[[package]]
-name = "bindings-macros"
-version = "0.1.0"
-dependencies = [
- "convert_case",
- "heck",
- "proc-macro2",
- "quote",
- "syn 3.0.10",
-]
-
-[[package]]
 name = "bitflags"
 version = "2.13.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -623,6 +595,34 @@ name = "minimal-lexical"
 version = "0.2.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "68354c5c6bd36d73ff3feceb05efa59b6acb7626617f4962be322a825e61f79a"
+
+[[package]]
+name = "mirai-bindings"
+version = "0.1.0"
+dependencies = [
+ "inventory",
+ "js-sys",
+ "mirai-bindings-macros",
+ "napi",
+ "napi-derive",
+ "pyo3",
+ "pyo3-stub-gen",
+ "thiserror",
+ "uniffi",
+ "wasm-bindgen",
+ "wasm-bindgen-test",
+]
+
+[[package]]
+name = "mirai-bindings-macros"
+version = "0.1.0"
+dependencies = [
+ "convert_case",
+ "heck",
+ "proc-macro2",
+ "quote",
+ "syn 3.0.10",
+]
 
 [[package]]
 name = "napi"

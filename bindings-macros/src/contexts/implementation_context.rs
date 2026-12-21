@@ -28,7 +28,7 @@ impl ImplementationContext {
                         syn::Error::new_spanned(
                             &method.sig,
                             format!(
-                                "Method `{}` inside `bindings::export(Implementation)` must be annotated with `#[bindings::export(Method(...))]`",
+                                "Method `{}` inside `mirai_bindings::export(Implementation)` must be annotated with `#[mirai_bindings::export(Method(...))]`",
                                 method.sig.ident
                             ),
                         )
@@ -129,6 +129,6 @@ fn is_export_attribute(attribute: &Attribute) -> bool {
     }
     matches!(
         path.segments.first(),
-        Some(first) if first.ident == "bindings" || first.ident == "export"
+        Some(first) if first.ident == "mirai_bindings" || first.ident == "export"
     )
 }

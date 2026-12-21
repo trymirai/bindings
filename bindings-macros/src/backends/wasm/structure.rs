@@ -10,7 +10,7 @@ use super::{
 };
 
 /// The name of the hidden method that copies a class value out of a JavaScript object, see
-/// `bindings::wasm::take_clone`.
+/// `mirai_bindings::wasm::take_clone`.
 pub fn clone_method(type_name: &str) -> String {
     format!("__bindingsClone{type_name}")
 }
@@ -64,21 +64,21 @@ pub fn class_structure_companions(item: &syn::ItemStruct) -> TokenStream {
 
             #[wasm_bindgen(js_name = #clone_method, skip_typescript)]
             pub fn __wasm_clone_handle(&self) -> ::wasm_bindgen::JsValue {
-                ::bindings::wasm::clone_handle(self)
+                ::mirai_bindings::wasm::clone_handle(self)
             }
         }
 
         #[cfg(feature = "bindings-wasm")]
-        impl ::bindings::wasm::IntoJs for #name {
+        impl ::mirai_bindings::wasm::IntoJs for #name {
             fn into_js(self) -> ::wasm_bindgen::JsValue {
                 ::wasm_bindgen::JsValue::from(self)
             }
         }
 
         #[cfg(feature = "bindings-wasm")]
-        impl ::bindings::wasm::FromJs for #name {
-            fn from_js(value: ::wasm_bindgen::JsValue) -> ::bindings::wasm::JsResult<Self> {
-                ::bindings::wasm::take_clone(&value, #clone_method, #type_name)
+        impl ::mirai_bindings::wasm::FromJs for #name {
+            fn from_js(value: ::wasm_bindgen::JsValue) -> ::mirai_bindings::wasm::JsResult<Self> {
+                ::mirai_bindings::wasm::take_clone(&value, #clone_method, #type_name)
             }
         }
 
@@ -110,18 +110,18 @@ pub fn plain_structure_companions(item: &syn::ItemStruct) -> TokenStream {
 
     quote! {
         #[cfg(feature = "bindings-wasm")]
-        impl ::bindings::wasm::IntoJs for #name {
+        impl ::mirai_bindings::wasm::IntoJs for #name {
             fn into_js(self) -> ::wasm_bindgen::JsValue {
-                let object = ::bindings::wasm::new_object();
+                let object = ::mirai_bindings::wasm::new_object();
                 #(#setters)*
                 object.into()
             }
         }
 
         #[cfg(feature = "bindings-wasm")]
-        impl ::bindings::wasm::FromJs for #name {
-            fn from_js(value: ::wasm_bindgen::JsValue) -> ::bindings::wasm::JsResult<Self> {
-                ::bindings::wasm::expect_object(&value, #type_name)?;
+        impl ::mirai_bindings::wasm::FromJs for #name {
+            fn from_js(value: ::wasm_bindgen::JsValue) -> ::mirai_bindings::wasm::JsResult<Self> {
+                ::mirai_bindings::wasm::expect_object(&value, #type_name)?;
                 ::core::result::Result::Ok(Self { #(#initializers),* })
             }
         }
@@ -135,7 +135,7 @@ pub fn class_companions(item: &syn::ItemStruct) -> TokenStream {
     let name = &item.ident;
     quote! {
         #[cfg(feature = "bindings-wasm")]
-        impl ::bindings::wasm::IntoJs for #name {
+        impl ::mirai_bindings::wasm::IntoJs for #name {
             fn into_js(self) -> ::wasm_bindgen::JsValue {
                 ::wasm_bindgen::JsValue::from(self)
             }

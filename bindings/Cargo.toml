@@ -1,5 +1,6 @@
 [package]
-name = "bindings"
+name = "mirai-bindings"
+description = "Swift, Kotlin, TypeScript, Python and wasm bindings for a Rust API from one attribute"
 edition.workspace = true
 rust-version.workspace = true
 version.workspace = true
@@ -7,24 +8,27 @@ authors.workspace = true
 homepage.workspace = true
 repository.workspace = true
 license.workspace = true
+readme = "../README.md"
+keywords = ["bindings", "ffi", "uniffi", "pyo3", "napi"]
+categories = ["development-tools::ffi"]
 
 [features]
 default = []
-bindings-uniffi = ["bindings-macros/bindings-uniffi"]
-bindings-napi = ["bindings-macros/bindings-napi", "dep:napi"]
+bindings-uniffi = ["mirai-bindings-macros/bindings-uniffi"]
+bindings-napi = ["mirai-bindings-macros/bindings-napi", "dep:napi"]
 bindings-pyo3 = [
-    "bindings-macros/bindings-pyo3",
+    "mirai-bindings-macros/bindings-pyo3",
     "dep:pyo3",
     "dep:inventory",
 ]
 bindings-wasm = [
-    "bindings-macros/bindings-wasm",
+    "mirai-bindings-macros/bindings-wasm",
     "dep:js-sys",
     "dep:wasm-bindgen",
 ]
 
 [dependencies]
-bindings-macros.workspace = true
+mirai-bindings-macros.workspace = true
 js-sys = { workspace = true, optional = true }
 napi = { workspace = true, optional = true }
 pyo3 = { workspace = true, optional = true }

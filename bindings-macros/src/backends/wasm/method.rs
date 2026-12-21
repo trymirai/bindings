@@ -52,7 +52,7 @@ fn wrapper(
     let mut call_arguments = Vec::new();
     for (index, argument) in arguments.iter().enumerate() {
         let syn::Pat::Ident(pattern) = argument.pat.as_ref() else {
-            return syn::Error::new_spanned(&argument.pat, "bindings::export expects plain argument names")
+            return syn::Error::new_spanned(&argument.pat, "mirai_bindings::export expects plain argument names")
                 .to_compile_error();
         };
         let parameter = format_ident!("{}", js_name(&pattern.ident.to_string()));
@@ -78,7 +78,7 @@ fn wrapper(
             },
         };
         parameters.push(quote! { #declaration #parameter: ::wasm_bindgen::JsValue });
-        conversions.push(quote! { let #parameter = <#ty as ::bindings::wasm::FromJs>::from_js(#parameter)?; });
+        conversions.push(quote! { let #parameter = <#ty as ::mirai_bindings::wasm::FromJs>::from_js(#parameter)?; });
         call_arguments.push(quote! { #parameter });
     }
 
@@ -93,7 +93,7 @@ fn wrapper(
         syn::ReturnType::Type(_, ty) => ty.as_ref(),
     };
     let (value_type, call) = match result_inner(output) {
-        Some(inner) => (inner, quote! { #call.map_err(::bindings::wasm::error)? }),
+        Some(inner) => (inner, quote! { #call.map_err(::mirai_bindings::wasm::error)? }),
         None => (output, call),
     };
 
@@ -127,7 +127,7 @@ fn wrapper(
         (
             quote! { ::core::result::Result<::wasm_bindgen::JsValue, ::wasm_bindgen::JsValue> },
             quote! { #kind, unchecked_return_type = #returned },
-            quote! { Ok(::bindings::wasm::IntoJs::into_js(#call)) },
+            quote! { Ok(::mirai_bindings::wasm::IntoJs::into_js(#call)) },
         )
     };
 
@@ -214,10 +214,10 @@ fn callback_factory(
         #[wasm_bindgen::prelude::wasm_bindgen]
         impl #self_type {
             #[wasm_bindgen(js_name = #js_name)]
-            pub fn #wrapper_name(#[wasm_bindgen(unchecked_param_type = #callback_type)] callback: ::bindings::js_sys::Function) -> Self {
+            pub fn #wrapper_name(#[wasm_bindgen(unchecked_param_type = #callback_type)] callback: ::mirai_bindings::js_sys::Function) -> Self {
                 let callback: Box<dyn Fn(#(#inputs),*) + Send + Sync> = Box::new(move |#(#arguments: #inputs),*| {
-                    let arguments = ::bindings::js_sys::Array::new();
-                    #(arguments.push(&::bindings::wasm::IntoJs::into_js(#arguments));)*
+                    let arguments = ::mirai_bindings::js_sys::Array::new();
+                    #(arguments.push(&::mirai_bindings::wasm::IntoJs::into_js(#arguments));)*
                     let _ = callback.apply(&::wasm_bindgen::JsValue::UNDEFINED, &arguments);
                 });
                 #body

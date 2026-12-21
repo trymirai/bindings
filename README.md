@@ -1,23 +1,23 @@
-# bindings
+# mirai-bindings
 
-`#[bindings::export(..)]` turns a Rust API into Swift and Kotlin (UniFFI), TypeScript (napi), Python (PyO3) and browser (wasm-bindgen) bindings from one annotation.
+`#[mirai_bindings::export(..)]` turns a Rust API into Swift and Kotlin (UniFFI), TypeScript (napi), Python (PyO3) and browser (wasm-bindgen) bindings from one annotation.
 
 ## Add it to a crate
 
-The dependency key must be `bindings`, because the generated code refers to `::bindings`. Add one feature per language you ship, with the same name as the `bindings` feature it enables, and depend on that language's crates directly. Their derive macros refer to themselves by absolute path, so `bindings` cannot re-export them.
+The dependency key must be `mirai-bindings`, because the generated code refers to `::mirai_bindings`. Add one feature per language you ship, with the same name as the `mirai-bindings` feature it enables, and depend on that language's crates directly. Their derive macros refer to themselves by absolute path, so `mirai-bindings` cannot re-export them.
 
 ```toml
 [lib]
 crate-type = ["lib", "cdylib", "staticlib"]
 
 [features]
-bindings-uniffi = ["bindings/bindings-uniffi", "dep:uniffi"]
-bindings-napi = ["bindings/bindings-napi", "dep:napi", "dep:napi-derive", "dep:napi-build"]
-bindings-pyo3 = ["bindings/bindings-pyo3", "dep:pyo3", "dep:pyo3-stub-gen", "dep:pyo3-build-config"]
-bindings-wasm = ["bindings/bindings-wasm", "dep:wasm-bindgen"]
+bindings-uniffi = ["mirai-bindings/bindings-uniffi", "dep:uniffi"]
+bindings-napi = ["mirai-bindings/bindings-napi", "dep:napi", "dep:napi-derive", "dep:napi-build"]
+bindings-pyo3 = ["mirai-bindings/bindings-pyo3", "dep:pyo3", "dep:pyo3-stub-gen", "dep:pyo3-build-config"]
+bindings-wasm = ["mirai-bindings/bindings-wasm", "dep:wasm-bindgen"]
 
 [dependencies]
-bindings = { git = "https://github.com/trymirai/bindings", default-features = false }
+mirai-bindings = "0.1"
 uniffi = { version = "0.33", optional = true }
 napi = { version = "3", optional = true }
 napi-derive = { version = "3", optional = true }
@@ -41,7 +41,7 @@ uniffi::setup_scaffolding!();
 #[cfg(feature = "bindings-pyo3")]
 #[pyo3::pymodule]
 fn my_crate(module: &pyo3::Bound<'_, pyo3::types::PyModule>) -> pyo3::PyResult<()> {
-    bindings::register_classes(module)
+    mirai_bindings::register_classes(module)
 }
 ```
 
@@ -68,6 +68,6 @@ fn main() {
 | `Implementation` | impl block | its annotated methods |
 | `Method(..)` | method in an `Implementation` | `Plain`, `Constructor`, `Factory`, `FactoryWithCallback`, `Getter`, `Setter`, `StreamNext` |
 
-A public field of a `Structure` takes a Python constructor default with `#[bindings::export(default = <expr>)]`.
+A public field of a `Structure` takes a Python constructor default with `#[mirai_bindings::export(default = <expr>)]`.
 
 Every method in an exported `impl` needs a `Method` annotation. PyO3 classes are passed by value, so exported classes implement `Clone`; keep shared state in an `Arc`. Synchronous Python calls to `Plain` methods without `&mut self`, `Constructor` and `Factory` methods release the GIL, so their arguments and results are `Send`.

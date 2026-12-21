@@ -1,6 +1,6 @@
-pub use bindings_macros::export;
 #[cfg(feature = "bindings-pyo3")]
 pub use inventory;
+pub use mirai_bindings_macros::export;
 
 #[cfg(feature = "bindings-pyo3")]
 pub struct PyClassRegistration {

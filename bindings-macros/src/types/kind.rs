@@ -66,7 +66,7 @@ impl Parse for Kind {
                 return Err(syn::Error::new(
                     identifier.span(),
                     format!(
-                        "Unknown bindings::export kind: {other}, expected one of `Enumeration`, `Structure`, `Class`, `Alias`, `Implementation`, `Method`, `Error`"
+                        "Unknown mirai_bindings::export kind: {other}, expected one of `Enumeration`, `Structure`, `Class`, `Alias`, `Implementation`, `Method`, `Error`"
                     ),
                 ));
             },

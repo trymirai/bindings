@@ -27,7 +27,7 @@ impl<'item> StructureContext<'item> {
                 [_, duplicate, ..] => {
                     return Err(syn::Error::new_spanned(
                         duplicate,
-                        "A field accepts one `#[bindings::export(default = ..)]`",
+                        "A field accepts one `#[mirai_bindings::export(default = ..)]`",
                     ));
                 },
             };
@@ -49,7 +49,7 @@ impl<'item> StructureContext<'item> {
 fn default_value(input: ParseStream) -> syn::Result<Expr> {
     let name: Ident = input.parse()?;
     if name != "default" {
-        return Err(syn::Error::new(name.span(), "Expected `#[bindings::export(default = <value>)]`"));
+        return Err(syn::Error::new(name.span(), "Expected `#[mirai_bindings::export(default = <value>)]`"));
     }
     input.parse::<Token![=]>()?;
     input.parse()

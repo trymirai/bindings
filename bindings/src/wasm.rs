@@ -1,6 +1,6 @@
 //! Conversions between Rust values and JavaScript values for the wasm bindings.
 //!
-//! `bindings::export` implements [`IntoJs`] and [`FromJs`] for every exported type, so that the
+//! `mirai_bindings::export` implements [`IntoJs`] and [`FromJs`] for every exported type, so that the
 //! wasm package exposes the same JavaScript shapes as the napi package: camelCase fields, one class
 //! per enum variant, string enums, `null` for a missing return value, and plain objects for maps.
 
@@ -142,7 +142,7 @@ pub fn get_property(
     Reflect::get(value, &JsValue::from_str(key))
 }
 
-/// Reads the `type` tag of an error value, see `bindings::export(Error)`.
+/// Reads the `type` tag of an error value, see `mirai_bindings::export(Error)`.
 pub fn get_tag(
     value: &JsValue,
     type_name: &str,

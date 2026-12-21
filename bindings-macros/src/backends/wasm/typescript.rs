@@ -74,7 +74,9 @@ pub fn custom_sections(
     if distinct.len() > 4 {
         return syn::Error::new(
             proc_macro2::Span::call_site(),
-            format!("{type_name} has more than 4 distinct cfg predicates, which bindings::export does not support"),
+            format!(
+                "{type_name} has more than 4 distinct cfg predicates, which mirai_bindings::export does not support"
+            ),
         )
         .to_compile_error();
     }

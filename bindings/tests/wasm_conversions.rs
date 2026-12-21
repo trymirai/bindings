@@ -1,30 +1,30 @@
-//! Regression tests for the JavaScript conversions that `bindings::export` generates for wasm.
+//! Regression tests for the JavaScript conversions that `mirai_bindings::export` generates for wasm.
 //!
 //! `wasm-bindgen-test-runner` runs them in Node:
-//! `CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER=wasm-bindgen-test-runner cargo test -p bindings
+//! `CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER=wasm-bindgen-test-runner cargo test -p mirai-bindings
 //! --features bindings-wasm --target wasm32-unknown-unknown --tests`.
 #![cfg(target_arch = "wasm32")]
 
 use std::{cell::RefCell, collections::HashMap, rc::Rc};
 
-use bindings::wasm::{FromJs, IntoJs, JsResult};
 use js_sys::{Array, Function, JSON, Object, Reflect};
+use mirai_bindings::wasm::{FromJs, IntoJs, JsResult};
 use wasm_bindgen::prelude::*;
 use wasm_bindgen_test::wasm_bindgen_test;
 
-#[bindings::export(Structure(Class))]
+#[mirai_bindings::export(Structure(Class))]
 #[derive(Clone)]
 pub struct Record {
     pub name: String,
 }
 
-#[bindings::export(Structure(Class))]
+#[mirai_bindings::export(Structure(Class))]
 #[derive(Clone)]
 pub struct Other {
     pub name: String,
 }
 
-#[bindings::export(Enumeration)]
+#[mirai_bindings::export(Enumeration)]
 #[derive(Clone)]
 pub enum Choice {
     Text {

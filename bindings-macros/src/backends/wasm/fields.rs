@@ -35,8 +35,11 @@ pub fn named_fields(fields: &syn::Fields) -> Vec<Field<'_>> {
 pub fn reject_cfg_fields(fields: &[Field]) -> Option<TokenStream> {
     let field = fields.iter().find(|field| !cfg_attributes(field.attributes).is_empty())?;
     Some(
-        syn::Error::new_spanned(field.ident, "bindings::export does not support #[cfg] on fields of wasm classes")
-            .to_compile_error(),
+        syn::Error::new_spanned(
+            field.ident,
+            "mirai_bindings::export does not support #[cfg] on fields of wasm classes",
+        )
+        .to_compile_error(),
     )
 }
 
@@ -78,7 +81,7 @@ pub fn field_initializers(fields: &[Field]) -> Vec<TokenStream> {
         .map(|field| {
             let ident = field.ident;
             let parameter = &field.parameter;
-            quote! { #ident: ::bindings::wasm::FromJs::from_js(#parameter)? }
+            quote! { #ident: ::mirai_bindings::wasm::FromJs::from_js(#parameter)? }
         })
         .collect()
 }
@@ -105,12 +108,12 @@ pub fn accessors(
             quote! {
                 #[wasm_bindgen(getter = #js_name, skip_typescript)]
                 pub fn #getter(&self) -> ::wasm_bindgen::JsValue {
-                    ::bindings::wasm::IntoJs::into_js(::core::clone::Clone::clone(#read))
+                    ::mirai_bindings::wasm::IntoJs::into_js(::core::clone::Clone::clone(#read))
                 }
 
                 #[wasm_bindgen(setter = #js_name, skip_typescript)]
-                pub fn #setter(&mut self, value: ::wasm_bindgen::JsValue) -> ::bindings::wasm::JsResult<()> {
-                    let __wasm_value = <#field_ty as ::bindings::wasm::FromJs>::from_js(value)?;
+                pub fn #setter(&mut self, value: ::wasm_bindgen::JsValue) -> ::mirai_bindings::wasm::JsResult<()> {
+                    let __wasm_value = <#field_ty as ::mirai_bindings::wasm::FromJs>::from_js(value)?;
                     #write
                     Ok(())
                 }
@@ -135,13 +138,13 @@ pub fn object_setters(
                 quote! {
                     #(#cfgs)*
                     if let Some(value) = #value {
-                        ::bindings::wasm::set_property(&object, #js_name, ::bindings::wasm::IntoJs::into_js(value));
+                        ::mirai_bindings::wasm::set_property(&object, #js_name, ::mirai_bindings::wasm::IntoJs::into_js(value));
                     }
                 }
             } else {
                 quote! {
                     #(#cfgs)*
-                    ::bindings::wasm::set_property(&object, #js_name, ::bindings::wasm::IntoJs::into_js(#value));
+                    ::mirai_bindings::wasm::set_property(&object, #js_name, ::mirai_bindings::wasm::IntoJs::into_js(#value));
                 }
             }
         })
@@ -158,7 +161,7 @@ pub fn object_initializers(fields: &[Field]) -> Vec<TokenStream> {
             let cfgs = cfg_attributes(field.attributes);
             quote! {
                 #(#cfgs)*
-                #ident: ::bindings::wasm::FromJs::from_js(::bindings::wasm::get_property(&value, #js_name)?)?
+                #ident: ::mirai_bindings::wasm::FromJs::from_js(::mirai_bindings::wasm::get_property(&value, #js_name)?)?
             }
         })
         .collect()

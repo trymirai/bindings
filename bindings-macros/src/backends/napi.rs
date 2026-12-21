@@ -254,7 +254,7 @@ fn enum_variant_classes(
                 let field_ident = field.ident.as_ref().expect("named field");
                 let field_type = &field.ty;
                 if is_byte_vector(field_type) {
-                    return quote! { #[napi(ts_type = "Uint8Array")] pub #field_ident: ::bindings::napi::Bytes };
+                    return quote! { #[napi(ts_type = "Uint8Array")] pub #field_ident: ::mirai_bindings::napi::Bytes };
                 }
                 // As for class structures, see `declare_nullable_fields`.
                 let ts_type = option_inner(field_type).map(|inner| {
@@ -459,7 +459,7 @@ fn class_field_initializer(
     field_type: &syn::Type,
 ) -> TokenStream {
     if is_byte_vector(field_type) {
-        quote! { #field_ident: ::bindings::napi::Bytes(#field_ident) }
+        quote! { #field_ident: ::mirai_bindings::napi::Bytes(#field_ident) }
     } else {
         quote! { #field_ident }
     }
