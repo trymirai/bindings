@@ -1,6 +1,6 @@
 #[cfg(feature = "bindings-pyo3")]
 pub use inventory;
-pub use mirai_bindings_macros::export;
+pub use mirai_bindings_macros::{export, setup};
 
 #[cfg(feature = "bindings-pyo3")]
 pub struct PyClassRegistration {
@@ -23,41 +23,6 @@ pub use js_sys;
 
 #[cfg(feature = "bindings-wasm")]
 pub mod wasm;
-
-#[macro_export]
-macro_rules! setup {
-    () => {
-        #[cfg(feature = "bindings-uniffi")]
-        ::uniffi::setup_scaffolding!();
-        #[cfg(feature = "bindings-uniffi")]
-        const _: () = $crate::same_version::<::uniffi::RustBuffer>();
-        #[cfg(feature = "bindings-napi")]
-        const _: () = $crate::same_version::<::napi::Env>();
-        #[cfg(feature = "bindings-pyo3")]
-        const _: () = $crate::same_version::<::pyo3_stub_gen::type_info::PyClassInfo>();
-        #[cfg(feature = "bindings-wasm")]
-        const _: () = $crate::same_version::<::wasm_bindgen::JsValue>();
-    };
-    ($module:ident) => {
-        $crate::setup!();
-
-        #[cfg(feature = "bindings-pyo3")]
-        #[::pyo3::pymodule]
-        fn $module(module: &::pyo3::Bound<'_, ::pyo3::types::PyModule>) -> ::pyo3::PyResult<()> {
-            $crate::register_classes(module)
-        }
-    };
-    ($module:ident, $init:path) => {
-        $crate::setup!();
-
-        #[cfg(feature = "bindings-pyo3")]
-        #[::pyo3::pymodule]
-        fn $module(module: &::pyo3::Bound<'_, ::pyo3::types::PyModule>) -> ::pyo3::PyResult<()> {
-            $crate::register_classes(module)?;
-            $init(module)
-        }
-    };
-}
 
 #[doc(hidden)]
 #[diagnostic::on_unimplemented(

@@ -9,6 +9,11 @@ use crate::{
     types::{ClassFlavor, ErrorFlavor, Kind, StructureFlavor},
 };
 
+#[proc_macro]
+pub fn setup(input: TokenStream) -> TokenStream {
+    parse_macro_input!(input as setup::Setup).expand().into()
+}
+
 macro_rules! all_backends {
     ($method:ident, $($args:tt)*) => {{
         let rust_tokens = $crate::backends::Rust::$method($($args)*);
@@ -38,6 +43,7 @@ macro_rules! prepare_all_backends {
 
 mod backends;
 mod contexts;
+mod setup;
 mod types;
 
 #[proc_macro_attribute]
